@@ -1,0 +1,376 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* The interpreter's List(Path) (or its error), shown as text before the
+   animation pane is built. */
+.output {
+  align-self: stretch;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cfe3ff;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* Leave room for the reveal button, which only overlays this pane while the
+   code column is hidden. */
+.app.code-hidden .output { padding-top: 48px; }
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+
+/* Along the bottom of the canvas area: the error (if any) above the playback
+   buttons. Clicks pass through the empty parts to the canvas. */
+.bottom-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  max-height: 50%;
+  pointer-events: none;
+}
+.bottom-bar > * { pointer-events: auto; }
+
+.playback {
+  align-self: center;
+  display: flex;
+  gap: 8px;
+  margin: 12px;
+  padding: 8px 10px;
+  background: rgba(26, 26, 46, 0.85);
+  border: 1px solid #3a3a5e;
+  border-radius: 6px;
+}
+.playback-btn { padding: 6px 12px; font-size: 13px; }
+.playback-btn:disabled { opacity: 0.4; cursor: default; }
+.playback-btn:disabled:hover { background: #2a2a4a; }
+
+/* The error from the user's code, shown in the bottom bar above the buttons. */
+.output.error {
+  flex-shrink: 1;
+  min-height: 0;
+  color: #ff8a8a;
+  background: rgba(10, 10, 20, 0.9);
+  border-top: 1px solid #5a2a2a;
+}
+
+/* The shape and speed sliders, overlaid on the top-right of the canvas area. */
+.controls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  background: rgba(26, 26, 46, 0.85);
+  border: 1px solid #3a3a5e;
+  border-radius: 6px;
+}
+.control {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: #d4c5a0;
+}
+.control input[type="range"] { width: 180px; }
+/* The error sits at the bottom, clear of the reveal-code button. */
+.app.code-hidden .output.error { padding-top: 16px; }
+
+/* The menu of drawings, above the sliders. */
+.drawing-select {
+  width: 180px;
+  padding: 4px 6px;
+  background: #2a2a4a;
+  color: #e8d8b0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+/* The drawing menu with its delete button beside it. */
+.drawing-row { display: flex; gap: 6px; align-items: center; }
+.drawing-row .drawing-select { width: 146px; }
+.delete-btn { padding: 4px 7px; }
+.delete-btn:disabled { opacity: 0.35; cursor: default; }
+.delete-btn:disabled:hover { background: #2a2a4a; }
+
+/* Let spline points be dragged with a finger without scrolling the page. */
+.canvas { touch-action: none; }
+
+/* A hidden control (the shape slider, for drawings that don't use it). */
+.control[hidden] { display: none; }
+
+/* The spline tools: the + Waypoint button, a colour key, and a hint. */
+.spline-tools .icon-btn { align-self: flex-start; font-size: 12px; }
+.legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  max-width: 180px;
+  font-size: 11px;
+  color: #b8a888;
+}
+.legend li { display: flex; align-items: center; gap: 4px; }
+.legend .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid #0a0a14;
+}
+.spline-tools .hint { max-width: 180px; font-size: 11px; color: #8a8a9a; line-height: 1.35; }
+
+/* Keep the canvas clear of the overlaid controls (top right) and playback bar
+   (bottom), so no part of a drawing, or a spline point, is hidden under them.
+   The canvas's size comes from this padded box (container query units). */
+.canvas-area { padding: 12px 236px 76px 12px; }
+.app.code-hidden .canvas-area { padding-left: 56px; }
+
+/* Arrow swatches in the colour key. */
+.legend .arrow { width: 14px; height: 3px; border-radius: 2px; }
+
+/* Motion constraints: buttons for the selected waypoint, and the list. */
+.constraints {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid #3a3a5e;
+  max-width: 180px;
+}
+.motion-point { font-size: 11px; color: #e8d8b0; }
+.motion-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.motion-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  font-size: 11px;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.motion-btn:hover { background: #3a3a5e; }
+.motion-btn.active { border-color: #e8d8b0; background: #3a3a5e; color: #fff; }
+.constraints .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid #0a0a14;
+  flex-shrink: 0;
+}
+.motion-list { list-style: none; display: flex; flex-direction: column; gap: 3px; font-size: 11px; }
+.motion-list li { display: flex; align-items: center; gap: 5px; }
+.link-btn {
+  background: none;
+  border: none;
+  color: #d4c5a0;
+  font-size: 11px;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+}
+.link-btn:hover { color: #fff; text-decoration: underline; }
+.link-btn.remove { margin-left: auto; color: #8a8a9a; }
+.link-btn.remove:hover { color: #ff5c5c; text-decoration: none; }
+
+/* The sidebar can grow taller than a short window: let it scroll. */
+.controls { max-height: calc(100% - 24px); overflow-y: auto; }
+
+/* Speed colouring and limits. */
+.check { display: flex; align-items: center; gap: 6px; font-size: 11px; cursor: pointer; }
+.speed-scale { display: flex; align-items: center; gap: 6px; font-size: 10px; color: #b8a888; }
+.speed-scale .ramp {
+  width: 70px;
+  height: 6px;
+  border-radius: 3px;
+  /* Must match SPEED_RAMP in canvas.mjs. */
+  background: linear-gradient(to right, #3d5afe, #00b0ff, #1de9b6, #c6ff00, #ffd600);
+}
+.limits { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.limit { display: flex; flex-direction: column; gap: 2px; font-size: 10px; color: #b8a888; }
+.limit input {
+  width: 100%;
+  padding: 3px 5px;
+  background: #2a2a4a;
+  color: #e8d8b0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.limit-report { list-style: none; display: flex; flex-direction: column; gap: 2px; font-size: 11px; }
+.limit-report .over { color: #ff5c7a; }
+.limit-report .ok { color: #69f0ae; }
+.delete-waypoint { align-self: flex-start; font-size: 11px; padding: 3px 8px; }
